@@ -1,0 +1,7 @@
+/assetlinks.json
+  Content-Type: application/json
+/.well-known/assetlinks.json
+  Content-Type: application/json
+
+/store/*
+  Access-Control-Allow-Origin: *

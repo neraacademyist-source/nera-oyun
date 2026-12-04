@@ -1,0 +1,24 @@
+{
+  "id": "/",
+  "name": "Nera Academy: İngilizce Öğren",
+  "short_name": "Nera",
+  "description": "Çocuklar için oyunlarla İngilizce: kelimeler, dinleme, konuşma ve Lumi ile her gün biraz İngilizce.",
+  "lang": "tr",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFF8E1",
+  "theme_color": "#FFD43B",
+  "categories": ["education", "kids", "games"],
+  "icons": [
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "screenshots": [
+    {"src": "shots/home.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "Ana sayfa ve Lumi"},
+    {"src": "shots/game.png", "sizes": "1080x1920", "type": "image/png", "form_factor": "narrow", "label": "Kelime oyunu"},
+    {"src": "shots/wide.png", "sizes": "1920x1080", "type": "image/png", "form_factor": "wide", "label": "Nera Academy"}
+  ]
+}
