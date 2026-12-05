@@ -41,7 +41,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 @keyframes fly{from{transform:translate(0,0) rotate(0)}to{transform:translate(var(--dx),var(--dy)) rotate(var(--r))}}
 .bob{animation:bob 2.4s ease-in-out infinite}
 .panels{flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}.panels.p6{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));min-height:0}.panels.p6 .pn{min-height:0}.panels.p6 .pn img{max-height:58%;object-fit:contain;min-height:0}
-@media(max-width:760px){.panels,.panels.p6{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.panels,.panels.p6{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:none}}
 .pn{position:relative;background:#fff;border:4px solid var(--ink);border-radius:20px;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:8px;opacity:.15;transition:opacity .4s;min-height:150px}
 .pn.on{opacity:1}.pn.new{animation:popc .4s cubic-bezier(.3,1.6,.5,1)}
 .pn img{max-height:62%;max-width:90%}
