@@ -124,6 +124,11 @@ button{font:inherit;cursor:pointer;color:inherit}
 .home{max-width:760px;margin:0 auto;padding:24px 16px;display:grid;gap:16px}
 .home h1{font:800 clamp(32px,6vw,52px)/1.05 var(--hf);margin:8px 0 0;text-align:center}
 .hc{background:#fff;border:2px solid #e6ecf8;border-radius:26px;padding:18px 20px;display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;box-shadow:0 8px 0 rgba(19,40,92,.15)}
+.curr{display:grid;gap:12px}.curr h2{margin:8px 0 0;font:800 28px var(--hf)}
+.lvl{background:#fff;border:2px solid #f6e7b0;border-radius:22px;padding:14px 16px}.lh{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;margin-bottom:10px}.lh b{font:800 20px var(--hf)}.lh small{opacity:.75;font-weight:700}
+.units{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.unit{display:flex;flex-direction:column;gap:2px;text-align:left;border:0;border-radius:14px;padding:8px 10px;background:#f7f4ea;font-weight:800;font-size:14px;opacity:.6}.unit i{font-style:normal;font-size:12px;opacity:.7}.unit span{font-size:12px;font-weight:700}
+.unit.on{opacity:1;background:var(--y);cursor:pointer;box-shadow:0 3px 0 #e0b21f}
 .hc img{height:120px}.hc h2{margin:0;font:800 26px var(--hf)}.hc p{margin:4px 0 10px}
 .field{width:100%;font:700 18px Nunito;padding:12px 14px;border-radius:14px;border:3px solid #e3e6ef;margin:6px 0;min-height:50px}
 .field.code{font-size:30px;text-align:center;letter-spacing:.3em}
@@ -380,11 +385,18 @@ function joinForm(pre){
   try{localStorage.setItem('nera2-me',JSON.stringify({name}))}catch(e){}try{actx=actx||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}new Audio().play().catch(()=>{});startStudent(room,name)};
  document.getElementById('go').onclick=go;document.getElementById('nm').onkeydown=e=>{if(e.key==='Enter')go()};
 }
+
+const CURR=[
+ {n:'Starter · Lumi\'s Nest',c:'Pre A1 · 6–7 yaş · Oyun ve hareket',u:[['u1',"What's in my bag?"],['u2','Toy time!'],[0,'Rainbow colours'],[0,'My family'],[0,'My body'],[0,'Animal friends'],[0,'Yummy food'],[0,'My clothes']]},
+ {n:'Level 1 · Ali & Ela\'s World',c:'A1 · 7–9 yaş · Hikâye ve drama',u:[[0,'Hello, friends!'],[0,'At school'],[0,'My home'],[0,'Feelings'],[0,'I can do it!'],[0,'My day'],[0,'Food and drinks'],[0,'The weather'],[0,'Days and hobbies'],[0,'What are you doing?']]},
+ {n:'Level 2 · Explorers',c:'A2 · 9–11 yaş · Bilim ve dünya',u:[[0,'Wild animals'],[0,'Habitats'],[0,'Bigger, faster, stronger'],[0,'Space trip'],[0,'My body works'],[0,'Yesterday'],[0,'Great inventors'],[0,'Plants grow'],[0,'Shopping'],[0,'Future me']]},
+ {n:'Level 3 · Real World',c:'B1 · 11–14 yaş · Gerçek hayat ve fikir',u:[[0,'Have you ever…?'],[0,'Travel day'],[0,'At the café'],[0,'Feeling ill'],[0,'City rules'],[0,'What if…?'],[0,'Mystery at school'],[0,'Made in Turkey'],[0,'My opinion'],[0,'Big project']]}];
 function home(){
  app.innerHTML=`<div class="home"><div class="hero">${img('leo')}${img('wave')}${img('mia2')}</div><span class="tag">🦉 Nera Academy</span><h1>Nera Canlı Ders</h1><p class="sub">Öğretmen ve öğrenci aynı dersi kendi ekranında görür, birlikte oynar</p>
 <div class="feat"><div><span>🎧</span>Doğal sesler</div><div><span>👆</span>Çocuk kendi ekranından dokunur</div><div><span>⭐</span>Yıldız ve ödüller</div><div><span>📜</span>Ders sonu belgesi</div></div>
 <div class="hc">${img('mia2')}<div><h2>Öğrenciyim</h2><p>Öğretmeninin verdiği kodla derse katıl.</p><button class="btn p" id="st">Derse katıl →</button></div></div>
-<div class="hc">${img('teach')}<div><h2>Öğretmenim</h2><p>Dersi seç, aç ve öğrenciye linki gönder.</p><div class="row l">${Object.values(LESSONS).map(x=>`<button class="btn y" data-l="${x.id}">${esc(x.title)} →</button>`).join('')}</div></div></div></div>`;
+<div class="hc">${img('teach')}<div><h2>Öğretmenim</h2><p>Dersi seç, aç ve öğrenciye linki gönder.</p><div class="row l">${Object.values(LESSONS).map(x=>`<button class="btn y" data-l="${x.id}">${esc(x.title)} →</button>`).join('')}</div></div></div>
+<div class="curr"><h2>Nera Kids Müfredatı</h2><p class="sub" style="text-align:left">4 seviye · her ünite 4 ders · her ders 9 adım (50 dk)</p>${CURR.map((L,i)=>`<div class="lvl"><div class="lh"><b>${esc(L.n)}</b><small>${esc(L.c)}</small></div><div class="units">${L.u.map(([id,t],j)=>id?`<button class="unit on" data-l="${id}"><i>${j+1}</i>${esc(t)}<span>Hazır ▶</span></button>`:`<div class="unit"><i>${j+1}</i>${esc(t)}<span>Yakında</span></div>`).join('')}</div></div>`).join('')}</div></div>`;
  document.getElementById('st').onclick=()=>{location.hash='katil'};app.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{location.hash='ogretmen-'+b.dataset.l});
 }
 function route(){const h=location.hash.slice(1);const m=h.match(/^oda-(\d{4})$/);if(m)return joinForm(m[1]);if(h==='katil')return joinForm('');const mt=h.match(/^ogretmen(?:-(u\d+))?$/);if(mt){if(ROLE!=='t')startTeacher(LESSONS[mt[1]]?mt[1]:'u1');return}home()}
