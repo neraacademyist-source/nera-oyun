@@ -297,7 +297,9 @@ function pushState(){if(!ROOM)return;try{sessionStorage.setItem('nera2-state',JS
 
 /* ================= Öğrenci: dokunuşları kuyrukla gönder ================= */
 let queue=[],seqN=0;
-function send(a){queue.push({n:++seqN,a});flush();const el=document.activeElement;if(el&&el.classList)el.classList.add('tap')}
+let optSnd='',optAt=0;
+function send(a){queue.push({n:++seqN,a});flush();
+ if(a.t==='story'&&S&&S.k&&S.step===1&&S.k.n<L.story.length){const p=L.story[S.k.n];S.k.n++;const l=p[3]?[p[1],p[3]]:[p[1]];optSnd=l.join('|');optAt=Date.now();render();seq(l,1)}const el=document.activeElement;if(el&&el.classList)el.classList.add('tap')}
 function flush(){if(!queue.length)return;livePost({live:'ans',room:ROOM,qid:'act',name:ME,choice:JSON.stringify({q:queue.slice(-8)})})}
 
 /* ================= Görünüm (iki cihazda aynı) ================= */
@@ -388,7 +390,7 @@ async function startStudent(room,name){
  let fails=0,clipsFor='';
  const poll=async()=>{try{const r=await liveGet(room);const st=r&&r.state;setNet(true);fails=0;
    if(st&&st.nera2){if(!L||clipsFor!==st.lesson){L=LESSONS[st.lesson]||LESSONS.u1;clipsFor=st.lesson;await loadClips(L)}
-    if(st.v!==lastV){lastV=st.v;const newSnd=st.snd&&st.snd.id!==lastSnd;S=st;if(S.ack&&S.ack[ME])queue=queue.filter(x=>x.n>S.ack[ME]);render();if(newSnd){const first=lastSnd===0;lastSnd=st.snd.id;if(!first)seq(st.snd.l,st.snd.r)}}
+    if(st.v!==lastV){lastV=st.v;const newSnd=st.snd&&st.snd.id!==lastSnd;S=st;if(S.ack&&S.ack[ME])queue=queue.filter(x=>x.n>S.ack[ME]);render();if(newSnd){const first=lastSnd===0;lastSnd=st.snd.id;if(!first&&!(optSnd&&st.snd.l&&st.snd.l.join('|')===optSnd&&Date.now()-optAt<8000))seq(st.snd.l,st.snd.r)}}
     if(queue.length)flush()}}
   catch(e){fails++;if(fails>2)setNet(false)}};
  poll();setInterval(poll,POLL);
