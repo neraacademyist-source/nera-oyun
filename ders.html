@@ -329,6 +329,7 @@ function view(){
  return ''
 }
 let lastStepShown=-1;
+function goNext(){if(S.step===1&&S.k&&S.k.n<L.story.length)dispatch({t:'story'});else dispatch({t:'go',s:S.step+1})}
 function fitTop(){const h=document.querySelector('.top');if(h)document.documentElement.style.setProperty('--toph',(h.offsetHeight+10)+'px')}addEventListener('resize',fitTop);
 function render(){fitTop();
  const T=ROLE==='t';const st=S.step;
@@ -345,7 +346,7 @@ function render(){fitTop();
  if(S.fx&&S.fx.id!==lastFx){const first=lastFx===0&&ROLE==='s';lastFx=S.fx.id;if(!first){if(S.fx.t==='praise')praise(S.fx.x);else if(S.fx.t==='confetti')confetti(60)}}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!S)return;let a;try{a=JSON.parse(b.dataset.a)}catch(err){return}if(ROLE==='t')dispatch(a);else{if(TEACHER_ONLY.has(a.t))return;b.classList.add('tap');send(a)}});
-addEventListener('keydown',e=>{if(ROLE!=='t'||!S||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight')dispatch({t:'go',s:S.step+1});if(e.key==='ArrowLeft')dispatch({t:'go',s:S.step-1});if(e.key==='s'||e.key==='S')dispatch({t:'star'})});
+addEventListener('keydown',e=>{if(ROLE!=='t'||!S||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight')goNext();if(e.key==='ArrowLeft')dispatch({t:'go',s:S.step-1});if(e.key==='s'||e.key==='S')dispatch({t:'star'})});
 
 /* ================= Öğretmen ekranı ================= */
 let netEl=null;const setNet=ok=>{if(netEl)netEl.className='net '+(ok?'ok':'bad')};
@@ -364,7 +365,7 @@ async function startTeacher(lessonId){
 <div class="box"><h3>🔗 Öğrenci linki</h3><p style="margin:0">Zoom sohbetine yapıştır. Öğrenci kendi tabletinden ya da telefonundan açar.</p><div class="link" id="lnk">${esc(link)}</div><div class="row l"><button class="btn y" id="cpl">📋 Linki kopyala</button><button class="btn" id="snd">🔊 Ses: açık</button><button class="btn" id="star">⭐ Yıldız ver (S)</button><button class="btn" id="newl">🆕 Yeni ders (yeni kod)</button></div></div></div>`;
  netEl=document.getElementById('net');
  document.getElementById('meet').onchange=e=>{const v=e.target.value.trim();S.meet=/^https:\/\/[\w.-]*(zoom\.us|meet\.google\.com)\//.test(v)?v:'';e.target.value=S.meet;bump(false)};
- document.getElementById('prev').onclick=()=>dispatch({t:'go',s:S.step-1});document.getElementById('next').onclick=()=>dispatch({t:'go',s:S.step+1});
+ document.getElementById('prev').onclick=()=>dispatch({t:'go',s:S.step-1});document.getElementById('next').onclick=goNext;
  document.getElementById('star').onclick=()=>dispatch({t:'star'});
  document.getElementById('newl').onclick=()=>{try{sessionStorage.removeItem('nera2-room');sessionStorage.removeItem('nera2-state')}catch(e){}location.reload()};
  document.getElementById('snd').onclick=e=>{soundOn=!soundOn;e.target.textContent='🔊 Ses: '+(soundOn?'açık':'kapalı')};
