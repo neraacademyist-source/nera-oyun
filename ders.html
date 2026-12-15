@@ -98,6 +98,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 @media(max-width:760px){.q{grid-template-columns:1fr}}
 .q .it{justify-self:center}.q .it img{height:clamp(120px,22vw,260px)}
 .opts{display:grid;gap:12px}
+.talk{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;width:100%}.tk{border:0;border-radius:18px;background:#fff;padding:10px;box-shadow:0 5px 0 rgba(19,40,92,.18);display:flex;flex-direction:column;align-items:center;gap:6px;font:800 15px var(--hf);color:var(--ink)}.tk img{height:70px;object-fit:contain}.tk.on{outline:4px solid var(--y);transform:translateY(-2px)}.hint{background:var(--y2);border-radius:14px;padding:8px 14px;font:800 18px var(--hf);margin:8px 0}.race{display:flex;gap:12px;justify-content:center;font:800 22px var(--hf);margin:4px 0 8px}.race span{background:#fff;border-radius:99px;padding:6px 16px;box-shadow:0 4px 0 rgba(19,40,92,.15)}.rres{text-align:center}.rres img{height:150px}.rres h2{margin:6px 0}
 .opt{border:0;border-radius:20px;padding:16px 20px;background:#fff;font:800 clamp(20px,2.6vw,32px) var(--hf);box-shadow:0 6px 0 rgba(19,40,92,.25);text-align:left}
 .opt.ok{background:var(--mint);color:#fff}.opt.no{background:var(--coral);color:#fff}
 .end{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center}
@@ -187,8 +188,9 @@ const LESSONS={
  u1:{id:'u1',title:"Unit 1 · What's in my bag?",clips:'ders/u1-clips.json',wordsTitle:"What's in my bag?",
   words:[['pen','tükenmez kalem',"It's a pen."],['pencil','kurşun kalem',"It's a pencil."],['rubber','silgi',"It's a rubber."],['ruler','cetvel',"It's a ruler."],['book','kitap',"It's a book."],['bag','çanta',"My bag is pink."]],
   hello:{ali:["My name's Ali.",["My name's Ali."]],lumi:["Hello! What's your name?",["hello","What's your name?"]],ela:["Hello! I am Ela.",["Hello! I am Ela."]],btns:[["What's your name?",''],["How are you?",''],["I'm fine, thank you.",'y']]},
-  storyTitle:"Ali's school day",storySpk:[['Ali'],['Ela'],['Ali'],['Lumi','Ali'],['Ali'],['Lumi','Hep birlikte']],
-  story:[['leo2',"We are at school."],['mia',"What's the matter?"],['bag',"My pencil case is missing."],['teach',"Is this your pencil case?",null,"Yes, it is! Thank you!"],['leo',"I have a pen, a pencil, a rubber and a ruler.",['pen','pencil','ruler','rubber']],['point',"Let's play a game!",null,"OK! Great idea!"]],
+  storyTitle:"Where's my pencil case?",storySpk:[['Ali'],['Ela'],['Ali'],['Lumi'],['Lumi','Ali'],['Ali']],
+  story:[['leo2',"We are at school."],['mia',"What's the matter?"],['bag',"My pencil case is missing."],['point',"Look! Here it is!"],['teach',"Is this your pencil case?",null,"Yes, it is! Thank you!"],['leo',"I have a pen, a pencil, a rubber and a ruler.",['pen','pencil','ruler','rubber']]],
+  talk:[["What's your name?",'wave',"My name's ___."],["How are you?",'mia',"I'm fine, thank you."],["What colour is your bag?",'bag',"My bag is ___."],["Is this your book?",'book',"Yes, it is. / No, it isn't."],["Can I use your ruler?",'ruler',"Yes! Here you are."],["What's this?",'pencil',"It's a pencil."]],
   bag:['ruler','pencil','book','pen','rubber'],
   dialog:[['ela',"Hello! I am Ela."],['ali',"My name's Ali."],['ela',"What's the matter?"],['ali',"My pencil case is missing."],['ela',"What colour is your bag?"],['ali',"My bag is pink."],['ela',"Is this your book?"],['ali',"Yes, it is."],['ela',"Goodbye, see you tomorrow!"]],
   readTitle:'Read with Ali 📖',read:["We are at school.","My name's Ali.","My bag is pink.","My bag is on my back.","I have a pencil.","I need a ruler."],
@@ -202,6 +204,7 @@ const LESSONS={
   hello:{ali:["My name's Ali.",["My name's Ali."]],lumi:["Hello! What's your name?",["hello","What's your name?"]],ela:["Hello! I am Ela.",["Hello! I am Ela."]],btns:[["What's your favourite toy?",''],["How are you?",''],["I'm fine, thank you.",'y']]},
   story:[['leo',"Where is my teddy bear?"],['teach',"Whose teddy is this?"],['teddy',"Is this your teddy?",null,"Yes, it is."],['mia2',"Let's play ball!",null,"OK! Great idea!"]],
   bag:['teddy','ball','doll','car','kite'],
+  talk:[["What's your name?",'wave',"My name's ___."],["How are you?",'mia',"I'm fine, thank you."],["What's your favourite toy?",'robot',"My favourite toy is my ___."],["Is this your teddy?",'teddy',"Yes, it is. / No, it isn't."],["Where's the ball?",'ball',"It's here!"],["What do you play with?",'kite',"I play with my ___."]],
   dialog:[['ela',"Hello! I am Ela."],['ali',"My name's Ali."],['ela',"What's your favourite toy?"],['ali',"My favourite toy is my robot."],['ela',"Is this your teddy?"],['ali',"Yes, it is."],['ela',"Let's play ball!"],['ali',"OK! Great idea!"],['ela',"Goodbye, see you tomorrow!"]],
   readTitle:"Ali's toys 🧸",read:["My name's Ali.","My favourite toy is my robot.","My toy car is red.","This is my ball.","Let's play ball!"],
   tf:[["Ali has a robot.",true],["Ali's toy car is blue.",false],["Ali wants to play ball.",true]],
@@ -212,13 +215,13 @@ const LESSONS={
 const CH={ali:{n:'Ali',av:'leo'},ela:{n:'Ela',av:'mia'},lumi:{n:'Lumi',av:'wave'}};
 const STEPS=[
  {n:'Merhaba',m:5,ph:0,note:`<p><b>Isınma (5 dk):</b> Lumi, Ali ve Ela kendilerini tanıtır. Öğrenci karakterlere kendi ekranından dokunabilir. Sonra sorun:</p><p class="en">What's your name? — My name's ___. · How are you? — I'm fine, thank you.</p>`},
- {n:'Hikâye',m:6,ph:1,note:`<p><b>Çekirdek başlar.</b> Hikâye resimli kitap gibi sahne sahne ilerler; "Sıradaki sahne"ye siz ya da öğrenci basar. Türkçe sorun: "Ali'nin derdi ne?" Sonra cümleyi birlikte tekrar edin.</p>`},
- {n:'Yeni kelimeler',m:7,ph:1,note:`<p>Öğrenci bir karta dokununca kart iki ekranda da büyür, kelime ve cümle okunur. Çocuk iki kez tekrar etsin, sonra "Tamam"a bassın.</p>`},
+ {n:'Hikâye',m:5,ph:1,note:`<p><b>Çekirdek başlar.</b> Hikâye resimli kitap gibi sahne sahne ilerler; "Sıradaki sahne"ye siz ya da öğrenci basar. Problem → arama → bulma akışı var: 3. sahnede durup sorun: <span class="en">What's the matter?</span> / "Sence kalem kutusu nerede?" Tahmin etsin, sonra devam edin.</p>`},
+ {n:'Yeni kelimeler',m:6,ph:1,note:`<p>Öğrenci bir karta dokununca kart iki ekranda da büyür, kelime ve cümle okunur. Çocuk iki kez tekrar etsin, sonra "Tamam"a bassın.</p>`},
  {n:'Sihirli çanta',m:4,ph:1,note:`<p>Öğrenci çantaya dokunur, gölge çıkar. "What's this?" diye sorun; çocuk tahmin edince <b>Göster</b>'e siz basın.</p>`},
- {n:'Diyalog',m:6,ph:1,note:`<p>Önce "Hepsini dinle". Sonra "Öğrenci Ali olsun": Ali'nin satırında ses durur, öğrencinin ekranında <b>Senin sıran!</b> çıkar; okuyunca "Okudum"a basar.</p>`},
+ {n:'Diyalog',m:5,ph:1,note:`<p>Önce "Hepsini dinle". Sonra "Öğrenci Ali olsun": Ali'nin satırında ses durur, öğrencinin ekranında <b>Senin sıran!</b> çıkar; okuyunca "Okudum"a basar.</p>`},
  {n:'Okuma',m:5,ph:1,note:`<p>Öğrenci metni yüksek sesle okusun; takıldığı cümleye dokunursa doğru okunuş çalar. Sonra True/False sorularını kendi ekranından cevaplar; anlamadığı soruyu siz Türkçe açıklayabilirsiniz.</p>`},
- {n:'Cümle kur',m:4,ph:1,note:`<p>Öğrenci kelimelere sırayla dokunarak cümle kurar. Cümle tamamlanınca okunur; çocuk tekrar etsin.</p>`},
- {n:'Konuşalım',m:3,ph:1,note:`<p>Önce cevabı yüksek sesle söylesin, sonra doğru seçeneğe dokunsun.</p>`},
+ {n:'Cümle kur',m:3,ph:1,note:`<p><b>6–7 yaş için:</b> Okuma ve Cümle kur kısa tutulabilir; zamanı Konuşalım'a aktarın. Öğrenci kelimelere sırayla dokunarak cümle kurar. Cümle tamamlanınca okunur; çocuk tekrar etsin.</p>`},
+ {n:'Konuşalım',m:7,ph:1,note:`<p><b>Konuşma kartları (4 dk):</b> Bir karta dokunun, soru okunur. Çocuk <b>tam cümleyle</b> cevaplasın (ipucu kartın altında). Sonra rolleri değiştirin: soruyu çocuk size sorsun. Güzel cevaba ⭐ verin.</p><p><b>⚡ Lumi ile yarış (3 dk):</b> 60 saniyede doğru resmi seçer; her doğruyu yüksek sesle söylesin. Lumi'nin skoru 5: geçerse kazanır.</p>`},
  {n:'Paylaş & Hoşça kal',m:10,ph:2,note:`<p><b>Kapanış ve paylaşım (10 dk):</b> Çocuk "Bugün öğrendiklerim" kartlarına tek tek dokunur ve kelimeyi kendisi söyler: <span class="en">Today I learned… pencil!</span> Sonra kısa bir mini gösteri: hikâyenin bir cümlesini canlandırsın. En sonda yıldızları sayın, belgeyi gösterin. İsterseniz kısa bir öğretmen notu yazın ve <b>WhatsApp ile veliye gönder</b>'e basın; WhatsApp mesaj hazır açılır, veliyi seçip gönderirsiniz.</p>`}];
 const PHASES=[['Isınma',5],['Çekirdek',35],['Paylaşım',10]];
 const ICONS=['👋','📖','🎒','🪄','💬','📚','🧩','🗣️','🏆'];
@@ -245,7 +248,7 @@ async function liveGet(room,qid){const u=SHEET_URL+'?room='+encodeURIComponent(r
 function livePost(body){return fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({key:SHEET_KEY,...body})}).catch(()=>{})}
 
 /* ================= Durum ve kurallar (öğretmen cihazı yönetir) ================= */
-const K0=(step,L)=>[{bub:null},{n:0},{open:null,done:[]},{i:0,open:0,show:0},{line:-1,role:null,wait:0},{hl:-1,tf:{}},{i:0,pos:0,ord:shuf(L.build[0][0])},{i:0,pick:{}},{}][step];
+const K0=(step,L)=>[{bub:null},{n:0},{open:null,done:[]},{i:0,open:0,show:0},{line:-1,role:null,wait:0},{hl:-1,tf:{}},{i:0,pos:0,ord:shuf(L.build[0][0])},{i:0,pick:{},mode:'talk',t:-1,race:null},{}][step];
 function shuf(sentence){const n=sentence.replace(/[.?!]$/,'').split(' ').length;const a=[...Array(n).keys()];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}if(n>1&&a.every((x,i)=>x===i))[a[0],a[1]]=[a[1],a[0]];return a}
 let L=null,S=null,ROLE='',ME='',ROOM='',lastFx=0,lastSnd=0,lastV=-1;
 const itSay=x=>L.it?L.it(x):["It's a "+x+"."];
@@ -283,15 +286,21 @@ function reduce(a,who){
   case 'tile':{const [t]=L.build[k.i];const words=t.replace(/[.?!]$/,'').split(' ');if(a.j!==k.pos){k.bad=nid();break}k.pos++;if(k.pos===words.length){snd([t]);good(who);later(2300,()=>dispatch({t:'bnext'}))}break}
   case 'bnext':k.i=(k.i+1)%L.build.length;k.pos=0;k.ord=shuf(L.build[k.i][0]);if(k.i===0)fx('confetti');break;
   case 'bhint':snd([L.build[k.i][0]]);break;
-  case 'pick':{const [ans]=L.quiz[k.i];const n=dflt(who);if(k.solved)return;k.pick[n]=a.x;if(a.x===ans){k.solved=1;snd(itSay(ans));good(n);later(1700,()=>dispatch({t:'qnext'}))}else snd(["No, it isn't."]);break}
-  case 'qnext':k.i=(k.i+1)%L.quiz.length;k.pick={};k.solved=0;if(k.i===0)fx('confetti');later(300,()=>dispatch({t:'say',l:["What's this?"]}));break;
+  case 'pick':{const [ans]=L.quiz[k.i];const n=dflt(who);if(k.solved)return;if(k.race&&(k.race.done||Date.now()>k.race.end))return;k.pick[n]=a.x;if(a.x===ans){k.solved=1;snd(itSay(ans));if(k.race){k.race.sc++;star(n);later(900,()=>dispatch({t:'qnext'}))}else{good(n);later(1700,()=>dispatch({t:'qnext'}))}}else snd(["No, it isn't."]);break}
+  case 'talk':k.t=a.i;snd([L.talk[a.i][0]]);break;
+  case 'mode':k.mode=a.m;k.pick={};k.solved=0;k.race=null;break;
+  case 'race':k.mode='race';k.i=Math.floor(Math.random()*L.quiz.length);k.pick={};k.solved=0;k.race={end:Date.now()+60000,sc:0,done:0};snd(["What's this?"]);break;
+  case 'raceEnd':{if(!k.race||k.race.done)return;k.race.done=1;if(k.race.sc>=LUMI_SC){fx('confetti');good(who,2)}else snd(['great']);break}
+  case 'qnext':k.i=(k.i+1)%L.quiz.length;k.pick={};k.solved=0;if(k.i===0&&!k.race)fx('confetti');later(300,()=>dispatch({t:'say',l:["What's this?"]}));break;
   default:return;
  }
 }
 /* Diyalog ve okuma: öğretmen cihazı sırayla oynatır, her satır iki ekranda da yanar */
 async function runDialog(role,from=0){const my=++runTok;S.k.role=role;for(let i=from;i<L.dialog.length;i++){if(my!==runTok||S.step!==4)return;const mine=role&&L.dialog[i][0]===role;dispatch({t:'dlgLine',i,w:mine});if(mine)return;await play(L.dialog[i][1]);await new Promise(r=>setTimeout(r,350))}if(my===runTok){S.k.line=-1;S.k.wait=0;fx('confetti');bump()}}
 async function runRead(rate){const my=++runTok;for(let i=0;i<L.read.length;i++){if(my!==runTok||S.step!==5)return;S.k.hl=i;S.snd={id:nid(),l:[L.read[i]],r:rate,sp:1};bump(true);await play(L.read[i],rate);await new Promise(r=>setTimeout(r,300))}if(my===runTok){S.k.hl=-1;bump()}}
-const TEACHER_ONLY=new Set(['go','star','reveal','bagnext','dlg','readAll','bnext','qnext','storyAll']);
+const LUMI_SC=5;
+let raceShownOver=false;setInterval(()=>{try{const R=S&&S.step===7&&S.k&&S.k.race;if(!R){raceShownOver=false;return}const left=Math.max(0,Math.ceil((R.end-Date.now())/1000));const el=document.getElementById('rc');if(el)el.textContent='⏱ '+left;if(left===0){if(ROLE==='t'&&!R.done)dispatch({t:'raceEnd'});else if(!raceShownOver){raceShownOver=true;render()}}else raceShownOver=false}catch(e){}},300);
+const TEACHER_ONLY=new Set(['race','raceEnd','mode','go','star','reveal','bagnext','dlg','readAll','bnext','qnext','storyAll']);
 function dispatch(a,who){if(ROLE!=='t')return send(a);if(who&&TEACHER_ONLY.has(a.t))return;const before=S.snd&&S.snd.id;reduce(a,who);bump(S.snd&&S.snd.id!==before)}
 let pushT=null;
 function bump(playNow=true){S.v++;render();if(ROLE==='t'){if(S.snd&&S.snd.id!==lastSnd){lastSnd=S.snd.id;if(playNow&&!S.snd.sp&&S.snd.l)seq(S.snd.l,S.snd.r)}clearTimeout(pushT);pushT=setTimeout(pushState,120)}}
@@ -307,8 +316,8 @@ function flush(){if(!queue.length)return;livePost({live:'ans',room:ROOM,qid:'act
 /* ================= Görünüm (iki cihazda aynı) ================= */
 function view(){
  const k=S.k,st=S.step,T=ROLE==='t';const myStars=T?Object.values(S.stars).reduce((a,b)=>a+b,0):(S.stars[ME]||0);
- const tb=(act,label,cls='')=>T?`<button class="btn ${cls}" data-a='${JSON.stringify(act)}'>${label}</button>`:'';
- const ab=(act,label,cls='')=>`<button class="btn ${cls}" data-a='${JSON.stringify(act)}'>${label}</button>`;
+ const tb=(act,label,cls='')=>T?`<button class="btn ${cls}" data-a='${JSON.stringify(act).replace(/'/g,'&#39;')}'>${label}</button>`:'';
+ const ab=(act,label,cls='')=>`<button class="btn ${cls}" data-a='${JSON.stringify(act).replace(/'/g,'&#39;')}'>${label}</button>`;
  const A=o=>`data-a='${JSON.stringify(o).replace(/'/g,'&#39;')}'`;
  if(st===0){const H=L.hello;return `<div class="sc"><h1 class="h">Hello! Welcome to Nera!</h1><p class="sub">Tap the characters! <span class="tr">Karakterlere dokun</span></p>
 <div class="chars">${['ali','lumi','ela'].map(c=>`<button class="ch ${c==='lumi'?'bob':''}" ${A({t:'char',c})}>${k.bub===c?`<span class="bub">${esc(H[c][0])}</span>`:''}${img(c==='ali'?'leo':c==='ela'?'mia2':'wave')}</button>`).join('')}</div>
@@ -324,7 +333,9 @@ function view(){
  if(st===5){return `<div class="sc"><h1 class="h">${esc(L.readTitle)}</h1><div class="read"><div class="page">${img('leo','rimg')}<p>${L.read.map((t,i)=>`<button class="sn ${i===k.hl?'on':''}" ${A({t:'readOne',i})}>${esc(t)}</button>`).join(' ')}</p><div class="row l">${tb({t:'readAll'},'▶ Hepsini dinle','p')}${tb({t:'readAll',r:.75},'🐢 Yavaş')}</div></div>
 <div class="qs">${L.tf.map((q,i)=>{const ans=k.tf[i]||{};const mine=T?null:ans[ME];return `<div class="tf"><p>${i+1}. ${esc(q[0])}</p><div class="row l">${[[1,'✔ True'],[0,'✘ False']].map(([v,l])=>{const val=!!v;const cls=!T&&mine===val?(val===q[1]?'okb':'nob'):'';return `<button class="btn ${cls}" ${A({t:'tf',q:i,v:val})}>${l}</button>`}).join('')}</div>${T&&Object.keys(ans).length?`<small>${Object.entries(ans).map(([n,v])=>esc(n==='_'?'Sen':n)+': '+(v===q[1]?'✔':'✘')).join(' · ')}</small>`:''}</div>`}).join('')}</div></div></div>`}
  if(st===6){const [t,p]=L.build[k.i];const words=t.replace(/[.?!]$/,'').split(' ');const punc=(t.match(/[.?!]$/)||['.'])[0];return `<div class="sc"><h1 class="h">Make a sentence!</h1><p class="sub">${k.i+1} / ${L.build.length} · Tap the words in order <span class="tr">Kelimelere sırayla dokun</span></p><div class="bld"><div class="bimg bob">${img(p)}</div><div><div class="slots">${words.map((w,j)=>`<span class="slot">${j<k.pos?esc(w):''}</span>`).join('')}<span class="slot" style="min-width:20px;border:0">${punc}</span></div><div class="tiles" data-bad="${k.bad||0}">${k.ord.map(j=>`<button class="tile2" ${j<k.pos?'disabled':''} ${A({t:'tile',j})}>${esc(words[j])}</button>`).join('')}</div><div class="row l">${ab({t:'bhint'},'💡 Dinle')}</div></div></div></div>`}
- if(st===7){const [it,o]=L.quiz[k.i];const mine=T?Object.values(k.pick):[k.pick[ME]];return `<div class="sc"><h1 class="h">What's this?</h1><p class="sub">Say it, then tap! <span class="tr">Önce söyle, sonra dokun</span></p><div class="q"><div class="it bob">${img(it)}</div><div class="opts">${o.map(x=>`<button class="opt ${mine.includes(x)?(x===it?'ok':'no'):''}" ${A({t:'pick',x})}>${L.it?esc(x):"It's a "+esc(x)+"."}</button>`).join('')}<div class="row l">${ab({t:'say',l:["What's this?"]},'🔊 Soru')}</div></div></div><div class="dots">${L.quiz.map((_,j)=>`<i class="${j<k.i?'f':''}"></i>`).join('')}</div></div>`}
+ if(st===7){if(k.mode==='talk'){const c=k.t>=0&&L.talk[k.t];return `<div class="sc"><h1 class="h">Let's talk! 🗣️</h1><p class="sub">Tap a card, listen and answer! <span class="tr">Karta dokun, dinle, tam cümleyle cevap ver</span></p><div class="talk">${L.talk.map(([q,im],i)=>`<button class="tk ${i===k.t?'on':''}" ${A({t:'talk',i})}>${img(im)}<b>${esc(q)}</b></button>`).join('')}</div>${c?`<p class="hint">💡 ${esc(c[2])}</p>`:''}<div class="row">${tb({t:'star'},'⭐ Yıldız ver','y')}${tb({t:'race'},'⚡ Lumi ile yarış (60 sn)','p')}</div></div>`}
+  const [it,o]=L.quiz[k.i];const mine=T?Object.values(k.pick):[k.pick[ME]];const R=k.race;const over=R&&(R.done||Date.now()>R.end);
+  return `<div class="sc"><h1 class="h">${R?'⚡ Race with Lumi!':"What's this?"}</h1>${R?`<div class="race"><span id="rc" data-end="${R.end}">⏱ ${Math.max(0,Math.ceil((R.end-Date.now())/1000))}</span><span>🧒 ${R.sc}</span><span>🦉 Lumi ${LUMI_SC}</span></div>`:`<p class="sub">Say it, then tap! <span class="tr">Önce söyle, sonra dokun</span></p>`}${over?`<div class="rres">${img(R.sc>=LUMI_SC?'cheer':'love','bob')}<h2>${R.sc>=LUMI_SC?'You beat Lumi! 🏆':'So close! Try again! 💪'}</h2><p>${R.sc} / ${LUMI_SC}</p></div>`:`<div class="q"><div class="it bob">${img(it)}</div><div class="opts">${o.map(x=>`<button class="opt ${mine.includes(x)?(x===it?'ok':'no'):''}" ${A({t:'pick',x})}>${L.it?esc(x):"It's a "+esc(x)+"."}</button>`).join('')}<div class="row l">${ab({t:'say',l:["What's this?"]},'🔊 Soru')}</div></div></div>`}<div class="row">${tb({t:'mode',m:'talk'},'🗣️ Konuşma kartları')}${R?tb({t:'race'},'🔁 Tekrar yarış','p'):''}</div></div>`}
  if(st===8){const N=L.note;const list=T?(S.names.length?S.names:['_']):[ME];return `<div class="sc"><h1 class="h">Great job today! 🎉</h1><div class="learned"><b>Today I learned <span class="tr">Bugün öğrendiklerim</span></b>${L.words.map(w=>`<button class="lw" ${A({t:'say',l:[w[0]]})}><img src="${IMG(w[0])}" alt=""><span>${esc(w[0])}</span></button>`).join('')}</div><div class="end"><div style="display:grid;justify-items:center;gap:10px"><div class="cert"><div class="seal">Super<br>Star!</div><div class="t">Nera Academy</div><h2>Başarı Belgesi</h2><div class="nm">${esc(T?(S.names.length===1?S.names[0]:(S.names.length?S.names.join(' & '):'Süper öğrenci')):ME)}</div><p style="margin:2px 0">${esc(L.title)} dersini başarıyla tamamladı!</p><div class="st">⭐ ${myStars} yıldız</div><div class="ft"><span>${new Date().toLocaleDateString('tr-TR',{day:'numeric',month:'long',year:'numeric'})}</span>${img('cheer')}</div></div><div class="endc">${img('leo')}${img('mia2')}</div></div>
 <div class="note"><h3>📝 Veliye kısa not</h3><p><b>Kelimeler:</b> ${esc(N.words)}</p><p><b>Kalıplar:</b> ${esc(N.pat)}</p><p><b>Diyalog ve okuma:</b> Ali & Ela diyaloğunu rol yaparak okuduk, kısa bir metin okuduk.</p><p><b>Evde tekrar:</b> ${esc(N.home)}</p><p><b>Yıldız:</b> ${list.map(n=>esc(n==='_'?'':n+' ')+'⭐ '+(S.stars[n]||0)).join(' · ')}</p>${T?`<textarea id="tnote" class="field" rows="2" placeholder="Öğretmen notu (isteğe bağlı): Bugün çok güzel okudu, 'ruler' kelimesini tekrar edelim." style="width:100%;margin:6px 0">${esc(window.TNOTE||'')}</textarea><div class="row l"><a class="btn y" id="wa" href="#" target="_blank" rel="noopener">📲 WhatsApp ile veliye gönder</a><button class="btn" id="cp">📋 Kopyala</button></div>`:''}</div></div></div>`}
  return ''
