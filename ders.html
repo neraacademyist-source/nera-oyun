@@ -342,7 +342,7 @@ function bump(playNow=true){S.v++;render();if(ROLE==='t'){if(S.snd&&S.snd.id!==l
 function pushState(){if(!ROOM)return;try{sessionStorage.setItem('nera2-state',JSON.stringify({room:ROOM,S}))}catch(e){}livePost({live:'set',room:ROOM,state:{nera2:1,lesson:L.id,...S}})}
 
 /* ================= Öğrenci: dokunuşları kuyrukla gönder ================= */
-let queue=[],seqN=0;
+let queue=[],seqN=Date.now();
 let optSnd='',optAt=0;
 function send(a){queue.push({n:++seqN,a});flush();
  if(a.t==='story'&&S&&S.k&&S.step===1&&S.k.n<L.story.length){const p=L.story[S.k.n];S.k.n++;const l=p[3]?[p[1],p[3]]:[p[1]];optSnd=l.join('|');optAt=Date.now();render();seq(l,1)}const el=document.activeElement;if(el&&el.classList)el.classList.add('tap')}
@@ -421,13 +421,14 @@ async function startTeacher(lessonId){
  document.getElementById('cpl').onclick=e=>navigator.clipboard.writeText(link).then(()=>e.target.textContent='✓ Kopyalandı').catch(()=>e.target.textContent='Linki elle kopyala');
  const t0=Date.now();setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);const c=document.getElementById('clock');if(c)c.textContent='⏱ '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');const sc=document.getElementById('sclock');if(sc&&S&&stepAt.t){const e=Math.floor((Date.now()-stepAt.t)/1000),m=STEPS[S.step].m;sc.textContent='📍 '+Math.floor(e/60)+':'+String(e%60).padStart(2,'0')+' / '+m+' dk';sc.className='pill'+(e>m*60?' over':e>m*60-60?' warn':'')}},1000);
  render();pushState();
- const lastSeq={};let tick=0;
+ const lastSeq={};let tick=0,primed=false;
  setInterval(async()=>{tick++;
   try{const r=await liveGet(ROOM,'act');setNet(true);const ans=(r&&r.answers)||{};let changed=false;
    for(const [name,raw] of Object.entries(ans)){let q;try{q=JSON.parse(raw).q||[]}catch(e){continue}
     if(!S.names.includes(name)){S.names.push(name);changed=true}
+    if(!primed){lastSeq[name]=Math.max(lastSeq[name]||0,...q.map(it=>it.n||0));continue}
     for(const it of q){if(it.n>(lastSeq[name]||0)){lastSeq[name]=it.n;S.ack=S.ack||{};S.ack[name]=it.n;dispatch(it.a,name);changed=true}}}
-   if(changed)bump(false)}catch(e){setNet(false)}
+   primed=true;if(changed)bump(false)}catch(e){setNet(false)}
   if(tick%4===0){try{const r=await liveGet(ROOM,'join');const ns=Object.keys((r&&r.answers)||{});let ch=false;ns.forEach(n=>{if(!S.names.includes(n)){S.names.push(n);ch=true}});if(ch)bump(false)}catch(e){}}
   if(tick%8===0)pushState();
  },POLL);
