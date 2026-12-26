@@ -137,6 +137,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .wait{flex:1;display:grid;place-items:center;text-align:center}
 .hint{text-align:center;font-weight:800;opacity:.75;margin:10px 0 20px}
 
+.brk{position:absolute;inset:0;z-index:7;display:grid;place-items:center;background:linear-gradient(160deg,#FFF3B0,#FFD6E8);border-radius:inherit}.bk{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;padding:16px}.bk small{font:800 15px var(--hf);background:var(--ink);color:#fff;border-radius:99px;padding:5px 14px}.bk img{height:min(26vh,190px)}.bk .be{font-size:min(14vh,96px);line-height:1;animation:bob 1.2s ease-in-out infinite}.bk h1{font:900 clamp(34px,6vw,64px) var(--hf);margin:0;color:var(--ink)}.pbtn{border:0;cursor:pointer;font:inherit}.pill.warn{background:#FFE9A8}.pill.over{background:#FFC9C9;color:#9b1c1c}.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:99;background:var(--ink);color:#fff;font:800 20px var(--hf);padding:12px 22px;border-radius:99px;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:mfade 4s ease forwards}
 .mission{position:absolute;inset:0;z-index:8;display:grid;place-items:center;background:rgba(255,255,255,.86);backdrop-filter:blur(4px);animation:mfade 1.6s ease forwards;pointer-events:none}
 .mission div{text-align:center;animation:popc .45s cubic-bezier(.3,1.6,.5,1)}
 .mission .ic{font-size:clamp(60px,9vw,110px);line-height:1;display:block;animation:bob 1.2s ease-in-out infinite}
@@ -259,7 +260,8 @@ let CL={},cur=null,soundOn=true,actx=null;const AU=new Audio();AU.preload='auto'
 function silentWav(){const n=800,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
 function unlock(){if(unlocked)return;unlocked=true;try{AU.muted=true;AU.src=silentWav();AU.play().then(()=>{AU.pause();AU.muted=false}).catch(()=>{AU.muted=false})}catch(e){}try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume&&actx.resume()}catch(e){}}
 document.addEventListener('pointerdown',unlock,{once:false,capture:true});
-async function loadClips(L){try{const r=await fetch(L.clips,{cache:'force-cache'});CL=await r.json()}catch(e){CL={}}}
+let COMMON=null;async function loadCommon(){if(COMMON)return COMMON;try{COMMON=await (await fetch('ders/common-clips.json',{cache:'force-cache'})).json()}catch(e){COMMON={}}return COMMON}
+async function loadClips(L){const c=await loadCommon();try{const r=await fetch(L.clips,{cache:'force-cache'});CL=Object.assign({},c,await r.json())}catch(e){CL=Object.assign({},c)}}
 let playTok=0;
 function play(t,rate=1){return new Promise(res=>{try{if(!soundOn){res();return}const d=CL[t];if(!d){res();return}const my=++playTok;AU.onended=()=>{if(my===playTok)res()};AU.onerror=()=>res();AU.pause();AU.src='data:audio/mpeg;base64,'+d;AU.playbackRate=rate;cur=AU;const pr=AU.play();if(pr)pr.catch(()=>res());setTimeout(()=>{if(my===playTok&&AU.paused)res()},12000)}catch(e){res()}})}
 async function seq(list,rate=1,gap=280){for(const t of list){await play(t,rate);await new Promise(r=>setTimeout(r,gap))}}
@@ -283,6 +285,9 @@ function snd(list,rate=1){S.snd={id:nid(),l:list,r:rate}}
 function fx(type,who,text){S.fx={id:nid(),t:type,w:who||'',x:text||''}}
 const dflt=w=>w||(S.names.length===1?S.names[0]:'_');
 function star(who,n=1){const k=dflt(who);S.stars[k]=(S.stars[k]||0)+n}
+let stepAt={s:-1,t:0};
+const TB=(act,label,cls='')=>`<button class="btn ${cls}" data-a='${JSON.stringify(act).replace(/'/g,'&#39;')}'>${label}</button>`;
+function toast(t){document.querySelectorAll('.toast').forEach(x=>x.remove());const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);try{if(ROLE==='t'){const a=new (window.AudioContext||window.webkitAudioContext)();const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.value=.08;o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.18)}}catch(e){}setTimeout(()=>d.remove(),4000)}
 function praiseFor(who){const w=PRAISE[Math.floor(Math.random()*PRAISE.length)];return w+(who&&who!=='_'?', '+who:'')+'!'}
 function good(who,n=1){who=dflt(who);star(who,n);fx('praise',who,praiseFor(who))}
 let timers=[];const later=(ms,f)=>timers.push(setTimeout(f,ms));const clearT=()=>{timers.forEach(clearTimeout);timers=[]};
@@ -313,6 +318,9 @@ function reduce(a,who){
   case 'bnext':k.i=(k.i+1)%L.build.length;k.pos=0;k.ord=shuf(L.build[k.i][0]);if(k.i===0)fx('confetti');break;
   case 'bhint':snd([L.build[k.i][0]]);break;
   case 'pick':{const [ans]=L.quiz[k.i];const n=dflt(who);if(k.solved)return;if(k.race&&(k.race.done||Date.now()>k.race.end))return;k.pick[n]=a.x;if(a.x===ans){k.solved=1;snd(itSay(ans));if(k.race){k.race.sc++;star(n);later(900,()=>dispatch({t:'qnext'}))}else{good(n);later(1700,()=>dispatch({t:'qnext'}))}}else snd(["No, it isn't."]);break}
+  case 'brk':S.brk=S.brk?null:{i:0};if(S.brk)snd([TPR[0][0]]);else snd(['Good job!']);break;
+  case 'brkn':if(!S.brk)return;S.brk.i=(S.brk.i+1)%TPR.length;snd([TPR[S.brk.i][0]]);break;
+  case 'hand':fx('hand',dflt(who));break;
   case 'talk':k.t=a.i;snd([L.talk[a.i][0]]);break;
   case 'mode':k.mode=a.m;k.pick={};k.solved=0;k.race=null;break;
   case 'race':k.mode='race';k.i=Math.floor(Math.random()*L.quiz.length);k.pick={};k.solved=0;k.race={end:Date.now()+60000,sc:0,done:0};snd(["What's this?"]);break;
@@ -325,8 +333,9 @@ function reduce(a,who){
 async function runDialog(role,from=0){const my=++runTok;S.k.role=role;for(let i=from;i<L.dialog.length;i++){if(my!==runTok||S.step!==4)return;const mine=role&&L.dialog[i][0]===role;dispatch({t:'dlgLine',i,w:mine});if(mine)return;await play(L.dialog[i][1]);await new Promise(r=>setTimeout(r,350))}if(my===runTok){S.k.line=-1;S.k.wait=0;fx('confetti');bump()}}
 async function runRead(rate){const my=++runTok;for(let i=0;i<L.read.length;i++){if(my!==runTok||S.step!==5)return;S.k.hl=i;S.snd={id:nid(),l:[L.read[i]],r:rate,sp:1};bump(true);await play(L.read[i],rate);await new Promise(r=>setTimeout(r,300))}if(my===runTok){S.k.hl=-1;bump()}}
 const LUMI_SC=5;
+const TPR=[['Touch your head.','🙆'],['Touch your nose.','👃'],['Touch your ears.','👂'],['Clap your hands.','👏'],['Stamp your feet.','🦶'],['Jump high!','🦘'],['Wave your arms.','🙌'],['Shake your head.','🙅'],['Open your mouth.','😮']];
 let raceShownOver=false;setInterval(()=>{try{const R=S&&S.step===7&&S.k&&S.k.race;if(!R){raceShownOver=false;return}const left=Math.max(0,Math.ceil((R.end-Date.now())/1000));const el=document.getElementById('rc');if(el)el.textContent='⏱ '+left;if(left===0){if(ROLE==='t'&&!R.done)dispatch({t:'raceEnd'});else if(!raceShownOver){raceShownOver=true;render()}}else raceShownOver=false}catch(e){}},300);
-const TEACHER_ONLY=new Set(['race','raceEnd','mode','go','star','reveal','bagnext','dlg','readAll','bnext','qnext','storyAll']);
+const TEACHER_ONLY=new Set(['brk','brkn','race','raceEnd','mode','go','star','reveal','bagnext','dlg','readAll','bnext','qnext','storyAll']);
 function dispatch(a,who){if(ROLE!=='t')return send(a);if(who&&TEACHER_ONLY.has(a.t))return;const before=S.snd&&S.snd.id;reduce(a,who);bump(S.snd&&S.snd.id!==before)}
 let pushT=null;
 function bump(playNow=true){S.v++;render();if(ROLE==='t'){if(S.snd&&S.snd.id!==lastSnd){lastSnd=S.snd.id;if(playNow&&!S.snd.sp&&S.snd.l)seq(S.snd.l,S.snd.r)}clearTimeout(pushT);pushT=setTimeout(pushState,120)}}
@@ -381,7 +390,9 @@ function render(){fitTop();
  const buildNote=()=>{const N=L.note;const nm=(S.names.length?S.names:['_']);const who=nm[0]==='_'?'Öğrencimiz':nm.join(' ve ');const tn=((document.getElementById('tnote')||{}).value||'').trim();return `Merhaba 😊\n${who} bugünkü Nera Junior dersini başarıyla tamamladı! 🦉\n\n📘 Ders: ${L.title}\n🔤 Kelimeler: ${N.words}\n💬 Kalıplar: ${N.pat}\n⭐ Kazandığı yıldız: ${nm.map(n=>(n==='_'?'':n+' ')+(S.stars[n]||0)).join(', ')}${tn?`\n📝 Öğretmen notu: ${tn}`:''}\n\n🏠 Evde tekrar: ${N.home}\n🎮 oyun.nera-academy.com\n\nGörüşmek üzere!\nNera Academy`};
  const wa=document.getElementById('wa');if(wa){const upd=()=>{wa.href='https://wa.me/?text='+encodeURIComponent(buildNote())};upd();wa.onmouseenter=upd;wa.onfocus=upd;wa.ontouchstart=upd;wa.onclick=upd;const tn=document.getElementById('tnote');if(tn)tn.oninput=()=>{window.TNOTE=tn.value;upd()}}
  const cp=document.getElementById('cp');if(cp)cp.onclick=()=>{const t=buildNote();navigator.clipboard.writeText(t).then(()=>cp.textContent='✓ Kopyalandı').catch(()=>cp.textContent='Kopyalanamadı')};
- if(S.fx&&S.fx.id!==lastFx){const first=lastFx===0&&ROLE==='s';lastFx=S.fx.id;if(!first){if(S.fx.t==='praise')praise(S.fx.x);else if(S.fx.t==='confetti')confetti(60)}}
+ if(S.brk){const [c,e]=TPR[S.brk.i];const o=document.createElement('div');o.className='brk';o.innerHTML=`<div class="bk"><small>🕺 Hareket molası · Lumi says!</small>${img('cheer','bob')}<div class="be">${e}</div><h1>${esc(c)}</h1>${T?`<div class="row">${TB({t:'brkn'},'▶ Sonraki hareket','y')}${TB({t:'brk'},'✕ Molayı bitir')}</div>`:`<p class="sub">Lumi ne diyorsa yap! <span class="tr">Kalk ve hareket et</span></p>`}</div>`;stage.appendChild(o)}
+ if(T&&stepAt.s!==st){stepAt={s:st,t:Date.now()}}
+ if(S.fx&&S.fx.id!==lastFx){const first=lastFx===0&&ROLE==='s';lastFx=S.fx.id;if(!first){if(S.fx.t==='praise')praise(S.fx.x);else if(S.fx.t==='confetti')confetti(60);else if(S.fx.t==='hand')toast(T?`✋ ${S.fx.w==='_'?'Öğrenci':S.fx.w} söz istiyor!`:'✋ Öğretmenin gördü!')}}
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||!S)return;let a;try{a=JSON.parse(b.dataset.a)}catch(err){return}if(ROLE==='t')dispatch(a);else{if(TEACHER_ONLY.has(a.t))return;b.classList.add('tap');send(a)}});
 addEventListener('keydown',e=>{if(ROLE!=='t'||!S||/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowRight')goNext();if(e.key==='ArrowLeft')dispatch({t:'go',s:S.step-1});if(e.key==='s'||e.key==='S')dispatch({t:'star'})});
@@ -395,7 +406,7 @@ async function startTeacher(lessonId){
  S={v:0,step:0,k:K0(0,L),snd:null,fx:null,stars:{},names:[],lesson:L.id};
  try{const o=JSON.parse(sessionStorage.getItem('nera2-state')||'null');if(o&&o.room===ROOM&&o.S&&o.S.k&&o.S.lesson===L.id){S=o.S;S.snd=null;S.fx=null;lastSnd=0}}catch(e){}
  const link=location.origin+location.pathname+'#oda-'+ROOM;
- app.innerHTML=`<header class="top"><div class="logo"><img src="icon-512.png" alt=""><div class="brand">Nera Canlı Ders<small>${esc(L.title)} · öğretmen</small></div></div><nav class="rail" id="rail"></nav><div class="meta"><span class="pill room">Oda ${ROOM}</span><span class="pill"><i class="net" id="net"></i></span><span class="pill" id="clock">⏱ 0:00</span><span class="pill" id="stars">⭐ 0</span></div></header><div class="prog"><i id="prog"></i></div>
+ app.innerHTML=`<header class="top"><div class="logo"><img src="icon-512.png" alt=""><div class="brand">Nera Canlı Ders<small>${esc(L.title)} · öğretmen</small></div></div><nav class="rail" id="rail"></nav><div class="meta"><span class="pill room">Oda ${ROOM}</span><span class="pill"><i class="net" id="net"></i></span><button class="pill pbtn" data-a='{"t":"brk"}' title="Hareket molası">🕺 Mola</button><span class="pill" id="sclock" title="Bu adımda geçen süre / planlanan">📍 0:00</span><span class="pill" id="clock">⏱ 0:00</span><span class="pill" id="stars">⭐ 0</span></div></header><div class="prog"><i id="prog"></i></div>
 <main class="stage" id="stage" aria-live="polite"></main>
 <div class="ctl"><button class="btn" id="prev">← Geri</button><details class="tn" open><summary>👩‍🏫 Öğretmen notu</summary><div id="tnb"></div></details><button class="btn p" id="next">İleri →</button></div>
 <div class="side"><div class="box"><h3>🧒 Öğrenciler</h3><div class="kids" id="kids"></div></div>
@@ -408,7 +419,7 @@ async function startTeacher(lessonId){
  document.getElementById('newl').onclick=()=>{try{sessionStorage.removeItem('nera2-room');sessionStorage.removeItem('nera2-state')}catch(e){}location.reload()};
  document.getElementById('snd').onclick=e=>{soundOn=!soundOn;e.target.textContent='🔊 Ses: '+(soundOn?'açık':'kapalı')};
  document.getElementById('cpl').onclick=e=>navigator.clipboard.writeText(link).then(()=>e.target.textContent='✓ Kopyalandı').catch(()=>e.target.textContent='Linki elle kopyala');
- const t0=Date.now();setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);const c=document.getElementById('clock');if(c)c.textContent='⏱ '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0')},1000);
+ const t0=Date.now();setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);const c=document.getElementById('clock');if(c)c.textContent='⏱ '+Math.floor(s/60)+':'+String(s%60).padStart(2,'0');const sc=document.getElementById('sclock');if(sc&&S&&stepAt.t){const e=Math.floor((Date.now()-stepAt.t)/1000),m=STEPS[S.step].m;sc.textContent='📍 '+Math.floor(e/60)+':'+String(e%60).padStart(2,'0')+' / '+m+' dk';sc.className='pill'+(e>m*60?' over':e>m*60-60?' warn':'')}},1000);
  render();pushState();
  const lastSeq={};let tick=0;
  setInterval(async()=>{tick++;
@@ -425,9 +436,11 @@ async function startTeacher(lessonId){
 /* ================= Öğrenci ekranı ================= */
 async function startStudent(room,name){
  ROLE='s';ROOM=room;ME=name;
- app.innerHTML=`<header class="top"><div class="logo"><img src="icon-512.png" alt=""><div class="brand">Nera Canlı Ders<small>Oda ${esc(room)} · ${esc(name)}</small></div></div><nav class="rail ro" id="rail"></nav><div class="meta"><span id="meetbox"></span><span class="pill"><i class="net" id="net"></i></span><span class="pill" id="stars">⭐ 0</span></div></header><div class="prog"><i id="prog"></i></div>
-<main class="stage" id="stage"><div class="sc"><div class="wait"><div>${img('wave','bob')}<h1 class="h">Merhaba ${esc(name)}! 👋</h1><p class="sub">Öğretmenin dersi açıyor, biraz bekle…</p></div></div></div></main><p class="hint">Öğretmenini Zoom'dan dinle 👂 · Sıra sende olunca ekrana dokun 👆</p>`;
+ app.innerHTML=`<header class="top"><div class="logo"><img src="icon-512.png" alt=""><div class="brand">Nera Canlı Ders<small>Oda ${esc(room)} · ${esc(name)}</small></div></div><nav class="rail ro" id="rail"></nav><div class="meta"><span id="meetbox"></span><button class="pill pbtn" id="hand" title="Söz iste">✋</button><span class="pill"><i class="net" id="net"></i></span><span class="pill" id="stars">⭐ 0</span></div></header><div class="prog"><i id="prog"></i></div>
+<main class="stage" id="stage"><div class="sc"><div class="wait"><div>${img('wave','bob')}<h1 class="h">Merhaba ${esc(name)}! 👋</h1><p class="sub">Öğretmenin dersi açıyor, biraz bekle…</p><button class="btn y" id="stest">🔊 Sesi test et</button><p class="sub" id="stestm"></p></div></div></div></main><p class="hint">Öğretmenini Zoom'dan dinle 👂 · Sıra sende olunca ekrana dokun 👆</p>`;
  netEl=document.getElementById('net');
+ document.getElementById('hand').onclick=()=>{if(S)send({t:'hand'})};
+ {const b=document.getElementById('stest');if(b)b.onclick=async()=>{const c=await loadCommon();CL=Object.assign({},c,CL||{});seq(['hello'],1);document.getElementById('stestm').textContent='Lumi\'nin "Hello!" dediğini duydun mu? Duymadıysan sesi aç 🔊'}}
  livePost({live:'ans',room,qid:'join',name,choice:'here'});
  let fails=0,clipsFor='';
  const poll=async()=>{try{const r=await liveGet(room);const st=r&&r.state;setNet(true);fails=0;
